@@ -1,7 +1,6 @@
-import { CardLinkType, Project } from "../../../types/types";
-import { Card } from "../../components/Card/Card";
 import { getProjects } from "../../utils/api";
 import { useQuery } from "@tanstack/react-query";
+import { CardsGrid } from "../../components/CardsGrid/CardsGrid";
 
 export const Work = () => {
   const { isLoading, isError, data, error } = useQuery({
@@ -29,15 +28,11 @@ export const Work = () => {
     );
   }
 
-  return (
-    <ul className="grid xs:grid-cols-2 md:grid-cols-3 gap-4">
-      {data?.projects?.map((project: Project) => {
-        return (
-          <li key={project.name}>
-            <Card project={project} linkType={CardLinkType.CENTER} />
-          </li>
-        );
-      })}
-    </ul>
+  return data?.projects ? (
+    <CardsGrid projects={data?.projects} />
+  ) : (
+    <div className="flex justify-center items-center h-96">
+      <p className="text-md text-gray-500">No projects to display.</p>
+    </div>
   );
 };
