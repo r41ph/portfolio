@@ -1,3 +1,4 @@
+import { getMissingEnv } from "./utils/env";
 import express from "express";
 import compression from "compression";
 import { mongoConnect } from "./utils/database";
@@ -8,6 +9,15 @@ import helmet from "helmet";
 
 import { router as dataRoutes } from "./routes/dataRoutes";
 import { router as authRoutes } from "./routes/authRoutes";
+
+const missingEnv = getMissingEnv();
+if (missingEnv.length) {
+  console.error(
+    `Missing required environment variables: ${missingEnv.join(", ")}. ` +
+      "See backend/.env.example."
+  );
+  process.exit(1);
+}
 
 const app = express();
 app.use(compression());

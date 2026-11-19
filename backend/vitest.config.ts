@@ -9,7 +9,7 @@ export default defineConfig({
   test: {
     clearMocks: true,
     globals: true,
-    setupFiles: ["dotenv/config"]
+    setupFiles: ["./test/setup.ts"]
   },
   resolve: {
     alias: [{ find: "~", replacement: resolve(__dirname, "src") }]

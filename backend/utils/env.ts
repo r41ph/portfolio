@@ -1,0 +1,24 @@
+import dotenv from "dotenv";
+
+// Load backend/.env (npm workspace scripts run with cwd = backend/).
+// Tests never read .env: they set the env they need in test/setup.ts.
+if (process.env.NODE_ENV !== "test") {
+  dotenv.config();
+}
+
+export const REQUIRED_ENV = ["MONGODB_URI", "JWT_KEY"] as const;
+export type RequiredEnv = (typeof REQUIRED_ENV)[number];
+
+export function getMissingEnv(
+  env: NodeJS.ProcessEnv = process.env
+): RequiredEnv[] {
+  return REQUIRED_ENV.filter((name) => !env[name]);
+}
+
+export function requireEnv(name: RequiredEnv): string {
+  const value = process.env[name];
+  if (!value) {
+    throw new Error(`Missing required environment variable: ${name}`);
+  }
+  return value;
+}
