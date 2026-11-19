@@ -1,26 +1,32 @@
-import mongodb, { Db } from "mongodb";
-import { requireEnv } from "./env";
+import { Db, MongoClient } from "mongodb";
 
-const client = mongodb.MongoClient;
+let client: MongoClient | undefined;
+let db: Db | undefined;
 
-let _db: Db;
+/** Connect once at startup (or per test file). Rejects if the connection fails. */
+export async function connectDb(uri: string, dbName?: string): Promise<Db> {
+  client = new MongoClient(uri);
+  await client.connect();
+  db = client.db(dbName);
+  return db;
+}
 
-export const mongoConnect = (callback) => {
-  client
-    .connect(requireEnv("MONGODB_URI"))
-    .then((result) => {
-      _db = result.db();
-      callback(result);
-    })
-    .catch((error) => {
-      console.error(error);
-      throw error;
-    });
-};
-
-export const getDb = () => {
-  if (_db) {
-    return _db;
+export function getDb(): Db {
+  if (!db) {
+    throw new Error("Database not connected");
   }
-  throw "No database found!";
-};
+  return db;
+}
+
+export function getClient(): MongoClient {
+  if (!client) {
+    throw new Error("Database not connected");
+  }
+  return client;
+}
+
+export async function closeDb(): Promise<void> {
+  await client?.close();
+  client = undefined;
+  db = undefined;
+}
