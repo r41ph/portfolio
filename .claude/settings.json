@@ -2,18 +2,13 @@
   "$schema": "https://json.schemastore.org/claude-code-settings.json",
   "permissions": {
     "allow": [
-      "Bash(npm run lint:*)",
-      "Bash(npm run test:*)",
-      "Bash(npm run typecheck:*)",
-      "Bash(npm run build:*)",
-      "Bash(npm test:*)",
-      "Bash(npx vitest run:*)",
-      "Bash(npx tsc --noEmit:*)",
-      "Bash(npx eslint:*)",
-      "Bash(git status:*)",
-      "Bash(git diff:*)",
-      "Bash(git log:*)",
-      "Bash(git show:*)"
+      "Bash(npm run lint)",
+      "Bash(npm run lint -w frontend)",
+      "Bash(npm run lint -w backend)",
+      "Bash(npm run typecheck)",
+      "Bash(npm test)",
+      "Bash(npm run build)",
+      "Bash(git status)"
     ],
     "deny": [
       "Bash(git push:*)",
@@ -21,10 +16,12 @@
       "Bash(git remote set-url:*)",
       "Bash(gh pr create:*)",
       "Bash(gh repo:*)",
-      "Read(./backend/.env)",
-      "Read(./frontend/.env)",
-      "Read(./frontend/.env.local)",
-      "Read(./**/.env.production)"
+      "Read(./**/.env)",
+      "Read(./**/.env.local)",
+      "Read(./**/.env.*.local)",
+      "Read(./**/.env.development)",
+      "Read(./**/.env.production)",
+      "Read(./**/.env.test)"
     ]
   },
   "hooks": {

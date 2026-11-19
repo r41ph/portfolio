@@ -27,8 +27,14 @@ if (rel.startsWith("..") || rel.includes("node_modules") || rel.includes(`${path
 const workspace = ["frontend", "backend"].find((ws) => rel.startsWith(ws + path.sep));
 const cwd = workspace ? path.join(root, workspace) : root;
 
+// Only ever run the project's own eslint binary (never resolve via PATH/npx).
+const eslintBin = path.join(root, "node_modules", ".bin", "eslint");
+if (!existsSync(eslintBin)) {
+  process.exit(0);
+}
+
 try {
-  execFileSync("npx", ["--no-install", "eslint", "--fix", "--max-warnings", "0", file], {
+  execFileSync(eslintBin, ["--fix", "--max-warnings", "0", file], {
     cwd,
     stdio: ["ignore", "pipe", "pipe"],
     timeout: 60_000
