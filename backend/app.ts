@@ -4,6 +4,7 @@ import cors from "cors";
 import bodyParser from "body-parser";
 import cookieParser from "cookie-parser";
 import helmet from "helmet";
+import { createLoginLimiter } from "./middleware/rateLimit";
 
 import { router as dataRoutes } from "./routes/dataRoutes";
 import { router as authRoutes } from "./routes/authRoutes";
@@ -18,6 +19,12 @@ export const allowedOrigins = [
 /** Builds the Express app without connecting to the DB or listening, so tests can import it. */
 export function createApp() {
   const app = express();
+  if (process.env.NODE_ENV === "production") {
+    // Render terminates TLS one proxy hop in front of the app. Trust exactly
+    // that hop so req.ip (used by the rate limiter) is the real client IP and
+    // can't be spoofed with extra X-Forwarded-For entries.
+    app.set("trust proxy", 1);
+  }
   app.use(compression());
   app.use(helmet());
   app.use(cookieParser());
@@ -42,6 +49,7 @@ export function createApp() {
   app.use("/auth", corsPolicy);
   app.use("/data", corsPolicy);
 
+  app.post("/auth/login", createLoginLimiter());
   app.use("/auth", authRoutes);
   app.use("/data", dataRoutes);
 

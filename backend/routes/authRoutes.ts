@@ -48,6 +48,7 @@ router.post(
         ...tokenCookieOptions(),
         maxAge: TOKEN_MAX_AGE_MS
       });
+      res.locals.loginSucceeded = true; // read by the login rate limiter
       res.json({ username: dbUser.username });
     } catch (error) {
       console.error("Login failed", error);
