@@ -6,6 +6,7 @@ import {
 } from "express-validator";
 import { getDb } from "../utils/database";
 import express from "express";
+import { requireAuth } from "../middleware/requireAuth";
 
 export const router = express.Router();
 
@@ -67,6 +68,7 @@ router.get("/form/options", (_req, res) => {
 
 router.post(
   "/add/project",
+  requireAuth,
   [
     body("projectType").matches(/^work|lab$/, "gi"),
     body("name").isLength({ min: 3 }),
@@ -136,7 +138,7 @@ router.post(
   }
 );
 
-router.post("/add/form/option", (req, res) => {
+router.post("/add/form/option", requireAuth, (req, res) => {
   const db = getDb();
   db.collection("formOptions")
     .updateOne(
@@ -156,7 +158,7 @@ router.post("/add/form/option", (req, res) => {
     });
 });
 
-router.post("/delete/form/option", (req, res) => {
+router.post("/delete/form/option", requireAuth, (req, res) => {
   const db = getDb();
   db.collection("formOptions")
     .updateOne(
