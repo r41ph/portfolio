@@ -32,19 +32,15 @@ export function createApp() {
 
   app.use(bodyParser.json());
 
-  // Enable pre-flight requests for auth routes
-  app.options("/auth", cors());
-
-  app.use(
-    "/auth",
-    cors({
-      origin: allowedOrigins,
-      optionsSuccessStatus: 200,
-      credentials: true
-    })
-  );
-
-  app.use("/data", cors());
+  // One CORS policy for the whole API: known origins only, with cookies.
+  // The cors middleware also answers preflight (OPTIONS) requests.
+  const corsPolicy = cors({
+    origin: allowedOrigins,
+    optionsSuccessStatus: 200,
+    credentials: true
+  });
+  app.use("/auth", corsPolicy);
+  app.use("/data", corsPolicy);
 
   app.use("/auth", authRoutes);
   app.use("/data", dataRoutes);
