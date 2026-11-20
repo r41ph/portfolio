@@ -1,8 +1,7 @@
 import { redirect } from "react-router-dom";
 import { AxiosError, AxiosResponse } from "axios";
 import { api } from "./api";
-import { LoginData, LoginResponse } from "../../types/types";
-import { LoginError } from "../../../backend/types/types";
+import { LoginData, LoginError, LoginResponse } from "../../types/types";
 
 export function logout() {
   return api
@@ -16,30 +15,22 @@ export function logout() {
     });
 }
 
+/**
+ * Logs in. The server sets the JWT as an httpOnly cookie; the body only holds
+ * the username. Rejects with an AxiosError on non-2xx responses.
+ */
 export async function postLoginForm(
   req: LoginData,
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-): Promise<AxiosResponse<LoginData | LoginError, any>> {
-  return await api
-    .post("/auth/login", req, {
-      withCredentials: true,
-    })
-    .then((response: AxiosResponse<LoginResponse>) => {
-      const username = response.data.username;
-      const token: string = response.data.token;
-      if (token && username) {
-        sessionStorage.setItem("username", response.data.username as string);
-        const date = new Date();
-        date.setDate(date.getDate() + 1);
-        document.cookie = `token=${token}; Secure; SameSite=None; expires=${date.toUTCString()}; path=/`;
-      }
-
-      return response;
-    })
-    .catch((error) => {
-      console.log("Error logging in", error);
-      return Promise.reject(error);
-    });
+): Promise<AxiosResponse<LoginResponse | LoginError>> {
+  const response = await api.post<LoginResponse | LoginError>(
+    "/auth/login",
+    req,
+    { withCredentials: true },
+  );
+  if ("username" in response.data && response.data.username) {
+    sessionStorage.setItem("username", response.data.username);
+  }
+  return response;
 }
 
 export async function isUserLoggedIn() {

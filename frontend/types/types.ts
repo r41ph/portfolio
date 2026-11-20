@@ -94,9 +94,13 @@ export type LoginData = {
   password: FormDataEntryValue | null;
 };
 
-export interface LoginResponse extends LoginData {
-  token: string;
-  _id: string;
+/** Successful POST /auth/login body. The JWT is only ever in an httpOnly cookie. */
+export interface LoginResponse {
+  username: string;
+}
+
+export interface LoginError {
+  error: string;
 }
 
 export interface SelectOption {
