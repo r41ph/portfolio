@@ -1,6 +1,7 @@
 import {
   body,
   FieldValidationError,
+  matchedData,
   ResultFactory,
   validationResult
 } from "express-validator";
@@ -138,16 +139,45 @@ router.post(
   }
 );
 
-router.post("/add/form/option", requireAuth, (req, res) => {
+/** Fields of the single formOptions document that the dashboard may edit. */
+export const FORM_OPTION_FIELDS = ["stack", "siteType", "projectType"] as const;
+type FormOptionField = (typeof FORM_OPTION_FIELDS)[number];
+
+// `option.type` becomes a field name in $push/$pull and `option.value` its
+// operand, so both are strictly checked: allowlisted field, plain string value
+// (an object like { "$each": [...] } would otherwise act as an update modifier).
+const validateFormOption = [
+  body("option").isObject(),
+  body("option.type").isString().isIn(FORM_OPTION_FIELDS),
+  body("option.value")
+    .custom((value) => typeof value === "string")
+    .trim()
+    .notEmpty()
+    .isLength({ max: 50 })
+];
+
+function readFormOption(
+  req: express.Request,
+  res: express.Response
+): { type: FormOptionField; value: string } | undefined {
+  if (!validationResult(req).isEmpty()) {
+    res.status(400).json({ error: "Invalid option" });
+    return undefined;
+  }
+  const { option } = matchedData(req) as {
+    option: { type: FormOptionField; value: string };
+  };
+  return option;
+}
+
+router.post("/add/form/option", requireAuth, validateFormOption, (req, res) => {
+  const option = readFormOption(req, res);
+  if (!option) return;
   const db = getDb();
   db.collection("formOptions")
     .updateOne(
       {}, // There's only one document in this collection so no ID is needed
-      {
-        $push: {
-          [req.body.option.type]: req.body.option.value
-        }
-      }
+      { $push: { [option.type]: option.value } }
     )
     .then((result) => {
       res.status(200).json({ result });
@@ -158,26 +188,29 @@ router.post("/add/form/option", requireAuth, (req, res) => {
     });
 });
 
-router.post("/delete/form/option", requireAuth, (req, res) => {
-  const db = getDb();
-  db.collection("formOptions")
-    .updateOne(
-      {}, // There's only one document in this collection so no ID is needed
-      {
-        $pull: {
-          [req.body.option.type]: req.body.option.value
-        }
-      }
-    )
-    .then(() => {
-      // Get the updated data
-      return db.collection("formOptions").findOne({});
-    })
-    .then((updatedData) => {
-      res.status(200).json(updatedData);
-    })
-    .catch((error) => {
-      console.error(error);
-      res.json({ error });
-    });
-});
+router.post(
+  "/delete/form/option",
+  requireAuth,
+  validateFormOption,
+  (req, res) => {
+    const option = readFormOption(req, res);
+    if (!option) return;
+    const db = getDb();
+    db.collection("formOptions")
+      .updateOne(
+        {}, // There's only one document in this collection so no ID is needed
+        { $pull: { [option.type]: option.value } }
+      )
+      .then(() => {
+        // Get the updated data
+        return db.collection("formOptions").findOne({});
+      })
+      .then((updatedData) => {
+        res.status(200).json(updatedData);
+      })
+      .catch((error) => {
+        console.error(error);
+        res.json({ error });
+      });
+  }
+);
