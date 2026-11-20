@@ -1,5 +1,5 @@
 import { api } from "./api";
-import { FormOptions, LabData, Project, WorkData } from "../../types/types";
+import { FormOptions, LabData, WorkData } from "../../types/types";
 
 export async function getWorks() {
   return await api
@@ -29,29 +29,9 @@ export async function getFormOptions() {
   });
 }
 
-export async function addProject(type: "works" | "labs", req: Project) {
-  return await api
-    .post(
-      `/data/add/${type}`,
-      {
-        withCredentials: true,
-      },
-      req,
-    )
-    .then((response) => {
-      console.log(response.data);
-    })
-    .catch((error) => {
-      console.log(error);
-    });
-}
-
 export async function addFormOption(option: { type: string; value: string }) {
   return await api
-    .post(`/data/add/form/option`, {
-      withCredentials: true,
-      option,
-    })
+    .post(`/data/add/form/option`, { option }, { withCredentials: true })
     .then((response) => {
       console.log(response.data);
     })
@@ -65,10 +45,7 @@ export async function deleteFormOption(option: {
   value: string;
 }) {
   return await api
-    .post(`/data/delete/form/option`, {
-      withCredentials: true,
-      option,
-    })
+    .post(`/data/delete/form/option`, { option }, { withCredentials: true })
     .then((response) => {
       return response.data as FormOptions;
     })

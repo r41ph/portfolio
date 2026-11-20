@@ -21,7 +21,7 @@ export const dashboardAction: ActionFunction = async ({ request }) => {
     };
 
     return await api
-      .post("/data/add/project", projectData)
+      .post("/data/add/project", projectData, { withCredentials: true })
       .then((): DashboardActionResponse => {
         return {
           valid: true,
