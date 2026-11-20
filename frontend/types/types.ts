@@ -176,5 +176,6 @@ export interface ServerValidationErrors {
 
 export interface DashboardActionResponse {
   valid: boolean;
-  errors: ServerValidationErrors | [];
+  errors: ServerValidationErrors[];
+  message?: string;
 }

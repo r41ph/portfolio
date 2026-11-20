@@ -1,7 +1,10 @@
 import { ActionFunction } from "react-router-dom";
 import { api } from "../utils/api";
 import { AxiosError } from "axios";
-import { DashboardActionResponse } from "../../types/types";
+import {
+  DashboardActionResponse,
+  ServerValidationErrors,
+} from "../../types/types";
 
 export const dashboardAction: ActionFunction = async ({ request }) => {
   const data = await request.formData();
@@ -28,14 +31,16 @@ export const dashboardAction: ActionFunction = async ({ request }) => {
           errors: [],
         };
       })
-      .catch((error: AxiosError) => {
-        if (error.response?.status === 500) {
-          return { message: "Server error" };
-        }
-        return {
-          valid: false,
-          errors: error.response?.data,
-        };
-      });
+      .catch(
+        (
+          error: AxiosError<{ errors?: ServerValidationErrors[] }>,
+        ): DashboardActionResponse => {
+          const errors = error.response?.data?.errors;
+          if (error.response?.status === 400 && Array.isArray(errors)) {
+            return { valid: false, errors };
+          }
+          return { valid: false, errors: [], message: "Server error" };
+        },
+      );
   }
 };

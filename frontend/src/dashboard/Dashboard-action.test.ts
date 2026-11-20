@@ -40,4 +40,29 @@ describe("dashboardAction", () => {
     expect(body).toMatchObject({ projectType: "lab", name: "Test lab" });
     expect(body).not.toHaveProperty("withCredentials");
   });
+
+  test("returns the field errors array from a 400 response", async () => {
+    const errors = [{ field: "name", error: "Invalid value" }];
+    server.use(
+      rest.post(ADD_PROJECT_URL, (_req, res, ctx) =>
+        res(ctx.status(400), ctx.json({ error: "Invalid project", errors })),
+      ),
+    );
+
+    await expect(submitProject()).resolves.toEqual({ valid: false, errors });
+  });
+
+  test("returns a server error message on a 500 response", async () => {
+    server.use(
+      rest.post(ADD_PROJECT_URL, (_req, res, ctx) =>
+        res(ctx.status(500), ctx.json({ error: "Internal server error" })),
+      ),
+    );
+
+    await expect(submitProject()).resolves.toEqual({
+      valid: false,
+      errors: [],
+      message: "Server error",
+    });
+  });
 });
