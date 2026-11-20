@@ -46,9 +46,13 @@ describe("POST /auth/login", () => {
     expect(cookie).toMatch(/SameSite=None/i);
   });
 
-  test("does not log in with a wrong password", async () => {
-    const res = await login({ ...USER, password: "wrong" });
+  test.each([
+    ["a wrong password", { ...USER, password: "wrong" }],
+    ["an unknown user", { username: "nobody", password: USER.password }]
+  ])("returns 401 for %s", async (_label, body) => {
+    const res = await login(body);
 
+    expect(res.status).toBe(401);
     expect(res.body).toEqual({ error: "Invalid username or password" });
     expect(res.headers["set-cookie"]).toBeUndefined();
   });
