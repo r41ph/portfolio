@@ -8,6 +8,7 @@ import {
 import { getDb } from "../utils/database";
 import express from "express";
 import { requireAuth } from "../middleware/requireAuth";
+import { asyncHandler, HttpError } from "../middleware/errorHandler";
 
 export const router = express.Router();
 
@@ -23,49 +24,37 @@ const validationResults: ResultFactory<{
   }
 });
 
-router.get("/works", (_req, res) => {
-  const db = getDb();
-  db.collection("works")
-    .find()
-    .sort({ position: 1 })
-    .toArray()
-    .then((works) => {
-      res.status(200).json({ works });
-    })
-    .catch((error) => {
-      console.error(error);
-      res.json({ error });
-    });
-});
+router.get(
+  "/works",
+  asyncHandler(async (_req, res) => {
+    const works = await getDb()
+      .collection("works")
+      .find()
+      .sort({ position: 1 })
+      .toArray();
+    res.status(200).json({ works });
+  })
+);
 
-router.get("/labs", (_req, res) => {
-  const db = getDb();
-  db.collection("labs")
-    .find()
-    .sort({ position: 1 })
-    .toArray()
-    .then((labs) => {
-      res.status(200).json({ labs });
-    })
-    .catch((error) => {
-      console.error(error);
-      res.json({ error });
-    });
-});
+router.get(
+  "/labs",
+  asyncHandler(async (_req, res) => {
+    const labs = await getDb()
+      .collection("labs")
+      .find()
+      .sort({ position: 1 })
+      .toArray();
+    res.status(200).json({ labs });
+  })
+);
 
-router.get("/form/options", (_req, res) => {
-  const db = getDb();
-  db.collection("formOptions")
-    .find()
-    .toArray()
-    .then((options) => {
-      res.status(200).json(options[0]);
-    })
-    .catch((error) => {
-      console.error(error);
-      res.json({ error });
-    });
-});
+router.get(
+  "/form/options",
+  asyncHandler(async (_req, res) => {
+    const options = await getDb().collection("formOptions").findOne({});
+    res.status(200).json(options);
+  })
+);
 
 router.post(
   "/add/project",
@@ -156,13 +145,13 @@ const validateFormOption = [
     .isLength({ max: 50 })
 ];
 
-function readFormOption(
-  req: express.Request,
-  res: express.Response
-): { type: FormOptionField; value: string } | undefined {
+/** Throws a 400 HttpError unless validateFormOption passed. */
+function readFormOption(req: express.Request): {
+  type: FormOptionField;
+  value: string;
+} {
   if (!validationResult(req).isEmpty()) {
-    res.status(400).json({ error: "Invalid option" });
-    return undefined;
+    throw new HttpError(400, "Invalid option");
   }
   const { option } = matchedData(req) as {
     option: { type: FormOptionField; value: string };
@@ -170,47 +159,33 @@ function readFormOption(
   return option;
 }
 
-router.post("/add/form/option", requireAuth, validateFormOption, (req, res) => {
-  const option = readFormOption(req, res);
-  if (!option) return;
-  const db = getDb();
-  db.collection("formOptions")
-    .updateOne(
-      {}, // There's only one document in this collection so no ID is needed
-      { $push: { [option.type]: option.value } }
-    )
-    .then((result) => {
-      res.status(200).json({ result });
-    })
-    .catch((error) => {
-      console.error(error);
-      res.json({ error });
-    });
-});
+router.post(
+  "/add/form/option",
+  requireAuth,
+  validateFormOption,
+  asyncHandler(async (req, res) => {
+    const option = readFormOption(req);
+    const result = await getDb()
+      .collection("formOptions")
+      .updateOne(
+        {}, // There's only one document in this collection so no ID is needed
+        { $push: { [option.type]: option.value } }
+      );
+    res.status(200).json({ result });
+  })
+);
 
 router.post(
   "/delete/form/option",
   requireAuth,
   validateFormOption,
-  (req, res) => {
-    const option = readFormOption(req, res);
-    if (!option) return;
-    const db = getDb();
-    db.collection("formOptions")
-      .updateOne(
-        {}, // There's only one document in this collection so no ID is needed
-        { $pull: { [option.type]: option.value } }
-      )
-      .then(() => {
-        // Get the updated data
-        return db.collection("formOptions").findOne({});
-      })
-      .then((updatedData) => {
-        res.status(200).json(updatedData);
-      })
-      .catch((error) => {
-        console.error(error);
-        res.json({ error });
-      });
-  }
+  asyncHandler(async (req, res) => {
+    const option = readFormOption(req);
+    const formOptions = getDb().collection("formOptions");
+    await formOptions.updateOne(
+      {}, // There's only one document in this collection so no ID is needed
+      { $pull: { [option.type]: option.value } }
+    );
+    res.status(200).json(await formOptions.findOne({}));
+  })
 );

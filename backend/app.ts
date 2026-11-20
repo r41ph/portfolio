@@ -5,6 +5,7 @@ import bodyParser from "body-parser";
 import cookieParser from "cookie-parser";
 import helmet from "helmet";
 import { createLoginLimiter } from "./middleware/rateLimit";
+import { errorHandler, notFoundHandler } from "./middleware/errorHandler";
 
 import { router as dataRoutes } from "./routes/dataRoutes";
 import { router as authRoutes } from "./routes/authRoutes";
@@ -52,6 +53,9 @@ export function createApp() {
   app.post("/auth/login", createLoginLimiter());
   app.use("/auth", authRoutes);
   app.use("/data", dataRoutes);
+
+  app.use(notFoundHandler);
+  app.use(errorHandler);
 
   return app;
 }
