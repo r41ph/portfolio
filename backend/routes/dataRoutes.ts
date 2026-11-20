@@ -1,27 +1,26 @@
 import {
   body,
-  FieldValidationError,
   matchedData,
-  ResultFactory,
+  ValidationError,
   validationResult
 } from "express-validator";
-import { getDb } from "../utils/database";
+import type { AnyBulkWriteOperation, Document } from "mongodb";
+import { getClient, getDb } from "../utils/database";
 import express from "express";
 import { requireAuth } from "../middleware/requireAuth";
 import { asyncHandler, HttpError } from "../middleware/errorHandler";
+import { withOptionalTransaction } from "../utils/transaction";
 
 export const router = express.Router();
 
-const validationResults: ResultFactory<{
-  field: string;
-  error: FieldValidationError;
-}> = validationResult.withDefaults({
-  formatter: (error: FieldValidationError) => {
-    return {
-      field: error.path,
-      error: error.msg
-    };
-  }
+/** Positions are stored as 101, 102, ... in display order. */
+const POSITION_OFFSET = 100;
+
+const fieldErrors = validationResult.withDefaults({
+  formatter: (error: ValidationError) => ({
+    field: error.type === "field" ? error.path : error.type,
+    error: String(error.msg)
+  })
 });
 
 router.get(
@@ -56,76 +55,109 @@ router.get(
   })
 );
 
+// Every field is checked for type before it's used; sanitizers normalise case
+// so "Work" and "work" are treated the same.
+const validateProject = [
+  body("projectType")
+    .isString()
+    .trim()
+    .matches(/^(work|lab)$/i)
+    .toLowerCase(),
+  body("name").isString().trim().isLength({ min: 3, max: 100 }),
+  body("image").isString().trim().notEmpty(),
+  body("stack").isString().trim().notEmpty(),
+  body("siteType")
+    .optional({ checkFalsy: true })
+    .isString()
+    .trim()
+    .matches(/^(e-commerce|application|website)$/i)
+    .toLowerCase(),
+  body("url").optional({ checkFalsy: true }).isString().isURL(),
+  body("company")
+    .optional({ checkFalsy: true })
+    .isString()
+    .trim()
+    .isLength({ min: 3, max: 100 }),
+  body("description")
+    .optional({ checkFalsy: true })
+    .isString()
+    .trim()
+    .isLength({ max: 90 }),
+  body("position").isInt({ min: 1, max: 99 }).toInt()
+];
+
+type ProjectInput = {
+  projectType: "work" | "lab";
+  name: string;
+  image: string;
+  stack: string;
+  siteType?: string;
+  url?: string;
+  company?: string;
+  description?: string;
+  position: number;
+};
+
 router.post(
   "/add/project",
   requireAuth,
-  [
-    body("projectType").matches(/^work|lab$/, "gi"),
-    body("name").isLength({ min: 3 }),
-    body("image").notEmpty(),
-    body("stack").notEmpty(),
-    body("siteType")
-      .optional({ checkFalsy: true })
-      .matches(/^e-commerce|application|website$/, "gi"),
-    body("url").optional({ checkFalsy: true }).isURL(),
-    body("company").optional({ checkFalsy: true }).isLength({ min: 3 }),
-    body("description").optional({ checkFalsy: true }).isLength({ max: 90 }),
-    body("position").isInt({ min: 1, max: 99 })
-  ],
-  (req, res) => {
-    const errors = validationResults(req).array();
-    const collectionType = req.body.projectType === "Work" ? "works" : "labs";
-    const selectedPosition = parseInt(req.body.position) + 100;
-    const collection = {
-      ...req.body,
-      stack: req.body.stack.split(","),
-      position: selectedPosition
-    };
-    delete collection.projectType;
-    if (!errors.length) {
-      const db = getDb();
-      db.collection(collectionType)
-        .find()
-        .sort({ position: 1 })
-        .toArray()
-        .then((docs) => {
-          // Normalise the `position` of all projects so the first one always
-          // starts at 101
-          const updates = docs.map((doc, index) => {
-            return db
-              .collection(collectionType)
-              .updateOne({ _id: doc._id }, { $set: { position: index + 101 } });
-          });
-
-          // Wait for all updates to complete
-          return Promise.all(updates);
-        })
-        .then(() => {
-          // Increment the position of all projects with a position greater than
-          // or equal to the new project's position, essentially making room for
-          // the new project
-          return db
-            .collection(collectionType)
-            .updateMany(
-              { position: { $gte: selectedPosition } },
-              { $inc: { position: 1 } }
-            );
-        })
-        .then(() => {
-          // Insert the new project
-          return db.collection(collectionType).insertOne(collection);
-        })
-        .then((result) => {
-          res.status(200).json({ result });
-        })
-        .catch((error) => {
-          console.error(error);
-          res.status(500);
-        });
-    } else {
-      res.status(400).json({ errors });
+  validateProject,
+  asyncHandler(async (req, res) => {
+    const errors = fieldErrors(req).array();
+    if (errors.length) {
+      res.status(400).json({ error: "Invalid project", errors });
+      return;
     }
-  }
+
+    // Only validated fields are stored: never spread req.body into a document.
+    const { projectType, stack, position, ...fields } = matchedData(req, {
+      includeOptionals: false
+    }) as ProjectInput;
+    const project: Document = {
+      ...Object.fromEntries(Object.entries(fields).filter(([, v]) => v)),
+      stack: stack
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean)
+    };
+    const collection = getDb().collection(
+      projectType === "work" ? "works" : "labs"
+    );
+
+    const insertedId = await withOptionalTransaction(
+      getClient(),
+      async (session) => {
+        const existing = await collection
+          .find({}, { session, projection: { _id: 1 } })
+          .sort({ position: 1 })
+          .toArray();
+
+        // 0-based slot for the new project; past the end means append.
+        const slot = Math.min(position, existing.length + 1) - 1;
+
+        // Renumber everything in one round trip, leaving `slot` free.
+        const renumber: AnyBulkWriteOperation[] = existing.map((doc, i) => ({
+          updateOne: {
+            filter: { _id: doc._id },
+            update: {
+              $set: { position: POSITION_OFFSET + 1 + i + (i >= slot ? 1 : 0) }
+            }
+          }
+        }));
+        if (renumber.length) {
+          await collection.bulkWrite(renumber, { session, ordered: false });
+        }
+
+        const result = await collection.insertOne(
+          { ...project, position: POSITION_OFFSET + 1 + slot },
+          { session }
+        );
+        return result.insertedId;
+      }
+    );
+
+    res.status(201).json({ id: insertedId });
+  })
 );
 
 /** Fields of the single formOptions document that the dashboard may edit. */

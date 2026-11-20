@@ -16,14 +16,16 @@ const validProject = {
 };
 
 const mutatingRoutes = [
-  { path: "/data/add/project", body: validProject },
+  { path: "/data/add/project", body: validProject, okStatus: 201 },
   {
     path: "/data/add/form/option",
-    body: { option: { type: "stack", value: "Svelte" } }
+    body: { option: { type: "stack", value: "Svelte" } },
+    okStatus: 200
   },
   {
     path: "/data/delete/form/option",
-    body: { option: { type: "stack", value: "React" } }
+    body: { option: { type: "stack", value: "React" } },
+    okStatus: 200
   }
 ];
 
@@ -33,7 +35,7 @@ beforeEach(async () => {
     .insertOne({ stack: ["React"], siteType: [], projectType: [] });
 });
 
-describe.each(mutatingRoutes)("POST $path", ({ path, body }) => {
+describe.each(mutatingRoutes)("POST $path", ({ path, body, okStatus }) => {
   test("401 and no DB change without a token", async () => {
     const before = await getDb().collection("formOptions").findOne({});
 
@@ -59,6 +61,6 @@ describe.each(mutatingRoutes)("POST $path", ({ path, body }) => {
       .set("Cookie", `token=${createJSONToken("tester")}`)
       .send(body);
 
-    expect(res.status).toBe(200);
+    expect(res.status).toBe(okStatus);
   });
 });
