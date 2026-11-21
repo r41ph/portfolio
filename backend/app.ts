@@ -4,11 +4,11 @@ import cors from "cors";
 import bodyParser from "body-parser";
 import cookieParser from "cookie-parser";
 import helmet from "helmet";
-import { createLoginLimiter } from "./middleware/rateLimit";
-import { errorHandler, notFoundHandler } from "./middleware/errorHandler";
+import { createLoginLimiter } from "./middleware/rateLimit.js";
+import { errorHandler, notFoundHandler } from "./middleware/errorHandler.js";
 
-import { router as dataRoutes } from "./routes/dataRoutes";
-import { router as authRoutes } from "./routes/authRoutes";
+import { router as dataRoutes } from "./routes/dataRoutes.js";
+import { router as authRoutes } from "./routes/authRoutes.js";
 
 export const allowedOrigins = [
   "http://localhost:5173",

@@ -5,10 +5,10 @@
   "main": "index.js",
   "type": "module",
   "scripts": {
-    "dev": "nodemon --experimental-specifier-resolution=node --exec ts-node -T ./index.ts",
-    "start": "ts-node ./index.ts",
-    "build": "rm -rf ./backend/dist/* && tsc --build",
-    "start:prod": "node --experimental-specifier-resolution=node dist/index.js",
+    "dev": "tsx watch index.ts",
+    "start": "tsx index.ts",
+    "build": "rm -rf dist && tsc -p tsconfig.build.json",
+    "start:prod": "node dist/index.js",
     "test": "vitest"
   },
   "repository": {
@@ -47,9 +47,8 @@
     "eslint": "^8.54.0",
     "eslint-plugin-react": "^7.33.2",
     "mongodb-memory-server": "^11.3.0",
-    "nodemon": "^3.0.1",
     "supertest": "^7.3.2",
-    "ts-node": "^10.9.1",
+    "tsx": "^4.23.15",
     "typescript": "^5.2.2",
     "vitest": "^0.34.6"
   }

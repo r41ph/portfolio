@@ -1,5 +1,5 @@
 import jwt from "jsonwebtoken";
-import { requireEnv } from "./env";
+import { requireEnv } from "./env.js";
 const { sign, verify } = jwt;
 
 export function createJSONToken(username: string) {

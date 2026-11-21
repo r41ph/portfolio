@@ -1,6 +1,6 @@
-import { getMissingEnv, requireEnv } from "./utils/env";
-import { connectDb } from "./utils/database";
-import { createApp } from "./app";
+import { getMissingEnv, requireEnv } from "./utils/env.js";
+import { connectDb } from "./utils/database.js";
+import { createApp } from "./app.js";
 
 const missingEnv = getMissingEnv();
 if (missingEnv.length) {

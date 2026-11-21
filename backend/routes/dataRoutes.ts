@@ -5,11 +5,11 @@ import {
   validationResult
 } from "express-validator";
 import type { AnyBulkWriteOperation, Document } from "mongodb";
-import { getClient, getDb } from "../utils/database";
+import { getClient, getDb } from "../utils/database.js";
 import express from "express";
-import { requireAuth } from "../middleware/requireAuth";
-import { asyncHandler, HttpError } from "../middleware/errorHandler";
-import { withOptionalTransaction } from "../utils/transaction";
+import { requireAuth } from "../middleware/requireAuth.js";
+import { asyncHandler, HttpError } from "../middleware/errorHandler.js";
+import { withOptionalTransaction } from "../utils/transaction.js";
 
 export const router = express.Router();
 

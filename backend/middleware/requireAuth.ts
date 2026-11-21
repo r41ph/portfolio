@@ -1,6 +1,6 @@
 import type { RequestHandler } from "express";
 import type { JwtPayload } from "jsonwebtoken";
-import { validateJSONToken } from "../utils/auth";
+import { validateJSONToken } from "../utils/auth.js";
 
 /**
  * Rejects the request with 401 unless the httpOnly `token` cookie holds a

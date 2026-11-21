@@ -1,14 +1,14 @@
-import { getDb } from "../utils/database";
+import { getDb } from "../utils/database.js";
 import express from "express";
 import bcrypt from "bcryptjs";
 import { body, validationResult } from "express-validator";
-import { createJSONToken, validateJSONToken } from "../utils/auth";
-import { asyncHandler, HttpError } from "../middleware/errorHandler";
+import { createJSONToken, validateJSONToken } from "../utils/auth.js";
+import { asyncHandler, HttpError } from "../middleware/errorHandler.js";
 import {
   TOKEN_COOKIE,
   TOKEN_MAX_AGE_MS,
   tokenCookieOptions
-} from "../utils/cookies";
+} from "../utils/cookies.js";
 
 export const router = express.Router();
 
