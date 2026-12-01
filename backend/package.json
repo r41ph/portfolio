@@ -9,7 +9,10 @@
     "start": "tsx index.ts",
     "build": "rm -rf dist && tsc -p tsconfig.build.json",
     "start:prod": "node dist/index.js",
-    "test": "vitest"
+    "lint": "eslint . --ext ts --report-unused-disable-directives --max-warnings 0",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest"
   },
   "repository": {
     "type": "git",
