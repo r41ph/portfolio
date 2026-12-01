@@ -15,6 +15,13 @@ export function getMissingEnv(
   return REQUIRED_ENV.filter((name) => !env[name]);
 }
 
+/** Optional integrations: features degrade gracefully when these are unset. */
+export type OptionalEnv = "UNSPLASH_ACCESS_KEY";
+
+export function optionalEnv(name: OptionalEnv): string | undefined {
+  return process.env[name] || undefined;
+}
+
 export function requireEnv(name: RequiredEnv): string {
   const value = process.env[name];
   if (!value) {

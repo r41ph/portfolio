@@ -9,6 +9,7 @@ import { errorHandler, notFoundHandler } from "./middleware/errorHandler.js";
 
 import { router as dataRoutes } from "./routes/dataRoutes.js";
 import { router as authRoutes } from "./routes/authRoutes.js";
+import { createImageRouter } from "./routes/imageRoutes.js";
 
 export const allowedOrigins = [
   "http://localhost:5173",
@@ -52,6 +53,7 @@ export function createApp() {
 
   app.post("/auth/login", createLoginLimiter());
   app.use("/auth", authRoutes);
+  app.use("/data/images", createImageRouter());
   app.use("/data", dataRoutes);
 
   app.use(notFoundHandler);
