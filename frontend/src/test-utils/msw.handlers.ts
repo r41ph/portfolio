@@ -1,18 +1,15 @@
 import { rest } from "msw";
 
 export const handlers = [
-  rest.get("https://api.unsplash.com/photos/random", (_req, res, ctx) => {
+  // Backend Unsplash proxy (the browser never calls api.unsplash.com).
+  rest.get("/data/images/random", (_req, res, ctx) => {
     return res(
       ctx.status(200),
-      ctx.json([
-        {
-          urls: { small: "testSrc" },
-          user: {
-            name: "testAuthorName",
-            links: { html: "testAuthorUrl" },
-          },
-        },
-      ]),
+      ctx.json({
+        src: "testSrc",
+        author: { name: "testAuthorName", url: "testAuthorUrl" },
+        unsplashUrl: "https://unsplash.com/?utm_source=test",
+      }),
     );
   }),
   rest.get("data/works", (_req, res, ctx) => {

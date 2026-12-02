@@ -73,12 +73,15 @@ export enum ProjectType {
   CONTRACTOR = "contractor",
 }
 
+/** Shape returned by the backend proxy GET /data/images/random. */
 export interface UnsplashImage {
   src: string;
   author: {
     name: string;
     url: string;
   };
+  /** Unsplash home page with attribution UTM params. */
+  unsplashUrl: string;
 }
 
 export enum ButtonSize {
