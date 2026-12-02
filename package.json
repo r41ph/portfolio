@@ -22,7 +22,7 @@
     "url": "git+https://github.com/r41ph/portfolio.git"
   },
   "author": "",
-  "license": "ISC",
+  "license": "GPL-3.0-only",
   "bugs": {
     "url": "https://github.com/r41ph/portfolio/issues"
   },
