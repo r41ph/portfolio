@@ -10,5 +10,5 @@
     "noEmit": true
   },
   "include": ["./**/*.ts"],
-  "exclude": ["node_modules", "dist", "vitest.config.ts", "types/*"]
+  "exclude": ["node_modules", "dist", "vitest.config.ts"]
 }

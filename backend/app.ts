@@ -1,7 +1,6 @@
 import express from "express";
 import compression from "compression";
 import cors from "cors";
-import bodyParser from "body-parser";
 import cookieParser from "cookie-parser";
 import helmet from "helmet";
 import { createLoginLimiter } from "./middleware/rateLimit.js";
@@ -30,16 +29,7 @@ export function createApp() {
   app.use(compression());
   app.use(helmet());
   app.use(cookieParser());
-
-  // Set the MIME type for JavaScript files
-  app.use((req, res, next) => {
-    if (req.path.endsWith(".js")) {
-      res.type("application/javascript");
-    }
-    next();
-  });
-
-  app.use(bodyParser.json());
+  app.use(express.json({ limit: "100kb" }));
 
   // One CORS policy for the whole API: known origins only, with cookies.
   // The cors middleware also answers preflight (OPTIONS) requests.

@@ -40,7 +40,7 @@ export const errorHandler: ErrorRequestHandler = (err, req, res, next) => {
     return;
   }
 
-  // Errors from body-parser and similar middleware carry a 4xx status.
+  // Errors from express.json() and similar middleware carry a 4xx status.
   const status: unknown = (err as { status?: unknown })?.status;
   if (typeof status === "number" && status >= 400 && status < 500) {
     res.status(status).json({ error: "Bad request" });
