@@ -1,5 +1,15 @@
 import { describe, expect, test } from "vitest";
-import { getMissingEnv, requireEnv } from "./env";
+import { getDbName, getMissingEnv, requireEnv } from "./env";
+
+describe("getDbName", () => {
+  test("defaults to portfolio, whatever the connection URI says", () => {
+    expect(getDbName({})).toBe("portfolio");
+  });
+
+  test("uses MONGODB_DB when set", () => {
+    expect(getDbName({ MONGODB_DB: "staging" })).toBe("staging");
+  });
+});
 
 describe("getMissingEnv", () => {
   test("lists every required variable that is missing or empty", () => {

@@ -22,6 +22,15 @@ export function optionalEnv(name: OptionalEnv): string | undefined {
   return process.env[name] || undefined;
 }
 
+/**
+ * Database name, independent of the connection URI: hosted Mongo URLs
+ * (e.g. Dokploy's internal one) often have no path, and the driver would
+ * fall back to `test`.
+ */
+export function getDbName(env: NodeJS.ProcessEnv = process.env): string {
+  return env.MONGODB_DB || "portfolio";
+}
+
 export function requireEnv(name: RequiredEnv): string {
   const value = process.env[name];
   if (!value) {

@@ -1,4 +1,4 @@
-import { getMissingEnv, requireEnv } from "./utils/env.js";
+import { getDbName, getMissingEnv, requireEnv } from "./utils/env.js";
 import { connectDb } from "./utils/database.js";
 import { createApp } from "./app.js";
 
@@ -11,7 +11,7 @@ if (missingEnv.length) {
   process.exit(1);
 }
 
-connectDb(requireEnv("MONGODB_URI"))
+connectDb(requireEnv("MONGODB_URI"), getDbName())
   .then(() => {
     createApp().listen(process.env.PORT || 3000);
   })

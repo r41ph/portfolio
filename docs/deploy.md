@@ -21,11 +21,12 @@ Both Dockerfiles build from the **repo root** (npm workspaces share one lockfile
 - Build type: **Dockerfile**. Docker file: `backend/Dockerfile`. Docker context path: `.`
 - Environment:
   ```
-  MONGODB_URI=mongodb://<user>:<password>@<internal-host>:27017/portfolio?authSource=admin
+  MONGODB_URI=<the database's Internal Connection URL, as is>
   JWT_KEY=<long random string>
   UNSPLASH_ACCESS_KEY=<optional; without it the 404 page shows no image>
+  MONGODB_DB=<optional; default portfolio>
   ```
-  The `/portfolio` database name in the URI is required — without it the driver uses `test`.
+  The API picks the database by name (`portfolio`), so the URI needs no path.
   `NODE_ENV=production` is set by the image.
 - Domain: `api.ralph.es`, path `/`, container port `3000`, HTTPS on, certificate Let's Encrypt.
 
