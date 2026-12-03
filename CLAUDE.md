@@ -6,7 +6,7 @@ npm workspaces:
 - `frontend/` — React + Vite SPA. Public pages (`src/portfolio/`), authenticated admin (`src/dashboard/`), component library (`src/components/` + Storybook in `src/stories/`).
 - `backend/` — Express + MongoDB API (`/auth/*`, `/data/*`). JWT in an httpOnly `token` cookie.
 
-Active work: `SPEC.md` (objective, findings, decisions) → `tasks/plan.md` → `tasks/todo.md`. Read the relevant section before starting a task; update `tasks/todo.md` as tasks complete.
+Active work, if present locally (never committed — listed in `.git/info/exclude`): `SPEC.md` (objective, findings, decisions) → `tasks/plan.md` → `tasks/todo.md`. Read the relevant section before starting a task; update `tasks/todo.md` as tasks complete. Never `git add` them.
 
 ## Commands
 Run from the repo root (Node 24, npm 11).

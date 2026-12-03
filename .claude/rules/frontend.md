@@ -11,4 +11,4 @@ paths:
 - **Types:** don't import from `backend/` by relative path; shared types belong in `frontend/types/`.
 - **Components:** new UI components get a colocated `*.test.tsx` and a story in `src/stories/components/`.
 - **Accessibility:** interactive elements are keyboard reachable and labelled; keep the Storybook a11y addon clean.
-- **Styling:** follow the existing pattern of the file you're editing until the styling decision (SPEC D3) is made; don't introduce a new styling approach.
+- **Styling:** follow the existing pattern of the file you're editing until the styling decision is made; don't introduce a new styling approach.
