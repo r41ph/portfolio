@@ -211,10 +211,7 @@ export function ProjectForm({
             field,
             {
               value: "",
-              error:
-                FORM_DATA_ERRORS[
-                  (field as string).replace("_", "").toUpperCase()
-                ],
+              error: FORM_DATA_ERRORS[field.replace("_", "").toUpperCase()],
             },
           ]),
         );

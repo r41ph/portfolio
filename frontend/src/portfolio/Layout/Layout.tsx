@@ -28,7 +28,7 @@ export function Layout() {
         <Outlet />
       </main>
       <Footer />
-      <ReactQueryDevtools initialIsOpen={false} />
+      {import.meta.env.DEV && <ReactQueryDevtools initialIsOpen={false} />}
     </QueryClientProvider>
   );
 }

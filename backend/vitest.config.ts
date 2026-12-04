@@ -1,5 +1,4 @@
 import { defineConfig } from "vitest/config";
-import { resolve } from "path";
 
 export default defineConfig({
   root: ".",
@@ -9,9 +8,10 @@ export default defineConfig({
   test: {
     clearMocks: true,
     globals: true,
-    setupFiles: ["dotenv/config"]
-  },
-  resolve: {
-    alias: [{ find: "~", replacement: resolve(__dirname, "src") }]
+    setupFiles: ["./test/setup.ts"],
+    globalSetup: ["./test/globalSetup.ts"],
+    // Run hooks in order (Vitest < 2 runs them in parallel), so test/db.ts
+    // empties collections before a file's own beforeEach seeds them.
+    sequence: { hooks: "stack" }
   }
 });

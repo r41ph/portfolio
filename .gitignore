@@ -9,6 +9,7 @@ lerna-debug.log*
 
 node_modules
 frontend/dist
+backend/dist
 frontend/public/storybook
 frontend/storybook-static
 frontend/coverage

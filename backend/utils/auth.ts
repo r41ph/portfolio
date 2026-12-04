@@ -1,15 +1,14 @@
 import jwt from "jsonwebtoken";
+import { requireEnv } from "./env.js";
 const { sign, verify } = jwt;
 
-const KEY = process.env.JWT_KEY;
-
-export function createJSONToken(username) {
-  return sign({ username }, KEY, { expiresIn: "1h" });
+export function createJSONToken(username: string) {
+  return sign({ username }, requireEnv("JWT_KEY"), { expiresIn: "1h" });
 }
 
-export function validateJSONToken(token) {
+export function validateJSONToken(token: string | null | undefined) {
   if (token) {
-    return verify(token, KEY);
+    return verify(token, requireEnv("JWT_KEY"));
   }
   return false;
 }

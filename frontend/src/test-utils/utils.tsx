@@ -72,6 +72,7 @@ const renderWithWrappers = (
 //   };
 // };
 
-export * from "@testing-library/react";
+// Explicit re-exports (not `export *`) so react-refresh can verify this module.
+export { act, fireEvent, render, screen } from "@testing-library/react";
 export { userEvent };
 export { renderWithWrappers };

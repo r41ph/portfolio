@@ -19,17 +19,33 @@ export function NotFound() {
       <p className="text-md mb-20">
         The page you are looking for does not exist.
       </p>
-      {isLoading ? (
+      {isLoading && (
         <div className="flex justify-center items-center h-96">
           <p className="text-md text-gray-500">Loading...</p>
         </div>
-      ) : (
+      )}
+      {/* No image (service unavailable / rate-limited): show nothing rather than a broken <img>. */}
+      {data && (
         <figure className="flex flex-col items-center sm:w-[640px]">
-          <img className="w-full" src={data?.src} alt="404" />
+          <img className="w-full" src={data.src} alt="404" />
           <figcaption className="text-xs items-end-l mt-1 ml-auto">
-            Image by{" "}
-            <a className="underline" target="_blank" href={data?.author.url}>
-              {data?.author.name}
+            Photo by{" "}
+            <a
+              className="underline"
+              target="_blank"
+              rel="noopener noreferrer"
+              href={data.author.url}
+            >
+              {data.author.name}
+            </a>{" "}
+            on{" "}
+            <a
+              className="underline"
+              target="_blank"
+              rel="noopener noreferrer"
+              href={data.unsplashUrl}
+            >
+              Unsplash
             </a>
           </figcaption>
         </figure>

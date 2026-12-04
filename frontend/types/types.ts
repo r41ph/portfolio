@@ -73,12 +73,15 @@ export enum ProjectType {
   CONTRACTOR = "contractor",
 }
 
+/** Shape returned by the backend proxy GET /data/images/random. */
 export interface UnsplashImage {
   src: string;
   author: {
     name: string;
     url: string;
   };
+  /** Unsplash home page with attribution UTM params. */
+  unsplashUrl: string;
 }
 
 export enum ButtonSize {
@@ -94,9 +97,13 @@ export type LoginData = {
   password: FormDataEntryValue | null;
 };
 
-export interface LoginResponse extends LoginData {
-  token: string;
-  _id: string;
+/** Successful POST /auth/login body. The JWT is only ever in an httpOnly cookie. */
+export interface LoginResponse {
+  username: string;
+}
+
+export interface LoginError {
+  error: string;
 }
 
 export interface SelectOption {
@@ -172,5 +179,6 @@ export interface ServerValidationErrors {
 
 export interface DashboardActionResponse {
   valid: boolean;
-  errors: ServerValidationErrors | [];
+  errors: ServerValidationErrors[];
+  message?: string;
 }

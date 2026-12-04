@@ -8,7 +8,11 @@
   "scripts": {
     "start": "concurrently \"npm run dev -w ./frontend\"  \"npm run dev -w ./backend\"",
     "prepare": "husky install",
-    "lint": "eslint src --ext ts,tsx --report-unused-disable-directives --max-warnings 0",
+    "lint": "npm run lint --workspaces",
+    "typecheck": "npm run typecheck --workspaces",
+    "test": "npm test --workspaces",
+    "check": "npm run lint && npm run typecheck && npm test",
+    "build": "npm run build --workspaces",
     "build:frontend": "npm run build -w ./frontend",
     "build:backend": "npm install && npm run build -w ./backend",
     "start:backend": "npm run start:prod -w ./backend"
@@ -18,17 +22,11 @@
     "url": "git+https://github.com/r41ph/portfolio.git"
   },
   "author": "",
-  "license": "ISC",
+  "license": "GPL-3.0-only",
   "bugs": {
     "url": "https://github.com/r41ph/portfolio/issues"
   },
   "homepage": "https://github.com/r41ph/portfolio#readme",
-  "dependencies": {
-    "copyfiles": "^2.4.1",
-    "husky": "^8.0.3",
-    "react-select": "^5.8.0",
-    "typescript": "^5.2.2"
-  },
   "devDependencies": {
     "@typescript-eslint/eslint-plugin": "^6.7.5",
     "@typescript-eslint/parser": "^6.7.5",
@@ -36,13 +34,15 @@
     "eslint": "^8.51.0",
     "eslint-config-prettier": "^9.0.0",
     "eslint-plugin-prettier": "^5.0.1",
+    "husky": "^8.0.3",
     "lint-staged": "^15.0.1",
     "prettier": "^3.0.3",
     "prettier-eslint": "^16.1.1",
+    "typescript": "^5.9.3",
     "vite-plugin-eslint": "^1.8.1"
   },
   "lint-staged": {
-    "*.{ts,tsx}": "eslint --cache --fix"
+    "*.{ts,tsx}": "eslint --cache --fix --max-warnings 0"
   },
   "engines": {
     "node": ">=18.12.0"

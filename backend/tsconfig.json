@@ -1,24 +1,14 @@
 {
+  // Type-checking config for source + tests (`npx tsc --noEmit`).
+  // Builds use tsconfig.build.json (NodeNext, source only).
   "compilerOptions": {
-    "rootDir": "./",
-    "moduleResolution": "node",
-    "esModuleInterop": true,
+    "target": "ES2022",
     "module": "ESNext",
-    "noEmit": false,
-    "outDir": "dist",
-    "target": "ES6",
-    // "allowImportingTsExtensions": true,
-
+    "moduleResolution": "Bundler",
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "noEmit": true
   },
-  "ts-node": {
-    "esm": true,
-  },
-  "typeRoots": [
-    "./node_modules/@types",
-    "./types/*.d.ts",
-  ],
-  "include": [
-    "./**/*.ts"
-  ],
-  "exclude": ["vitest.config.ts", "types/*"]
+  "include": ["./**/*.ts"],
+  "exclude": ["node_modules", "dist", "vitest.config.ts"]
 }

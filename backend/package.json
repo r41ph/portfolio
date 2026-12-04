@@ -5,18 +5,21 @@
   "main": "index.js",
   "type": "module",
   "scripts": {
-    "dev": "nodemon --experimental-specifier-resolution=node --exec ts-node -T ./index.ts",
-    "start": "ts-node ./index.ts",
-    "build": "rm -rf ./backend/dist/* && tsc --build",
-    "start:prod": "node --experimental-specifier-resolution=node dist/index.js",
-    "test": "vitest"
+    "dev": "tsx watch index.ts",
+    "start": "tsx index.ts",
+    "build": "rm -rf dist && tsc -p tsconfig.build.json",
+    "start:prod": "node dist/index.js",
+    "lint": "eslint . --ext ts --report-unused-disable-directives --max-warnings 0",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest"
   },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/r41ph/portfolio.git"
   },
   "author": "r41ph",
-  "license": "ISC",
+  "license": "GPL-3.0-only",
   "bugs": {
     "url": "https://github.com/r41ph/portfolio/issues"
   },
@@ -28,23 +31,26 @@
     "cors": "^2.8.5",
     "dotenv": "^16.3.1",
     "express": "^4.18.2",
+    "express-rate-limit": "^8.7.5",
     "express-validator": "^7.0.1",
     "helmet": "^7.1.0",
     "jsonwebtoken": "^9.0.2",
     "mongodb": "^6.1.0"
   },
   "devDependencies": {
-    "@types/body-parser": "^1.19.5",
+    "@types/cookie-parser": "^1.4.10",
     "@types/cors": "^2.8.16",
     "@types/express": "^4.17.21",
     "@types/jsonwebtoken": "^9.0.5",
     "@types/node": "^20.9.0",
+    "@types/supertest": "^7.2.1",
     "@typescript-eslint/eslint-plugin": "^6.12.0",
     "@typescript-eslint/parser": "^6.12.0",
     "eslint": "^8.54.0",
     "eslint-plugin-react": "^7.33.2",
-    "nodemon": "^3.0.1",
-    "ts-node": "^10.9.1",
+    "mongodb-memory-server": "^11.3.0",
+    "supertest": "^7.3.2",
+    "tsx": "^4.23.15",
     "typescript": "^5.2.2",
     "vitest": "^0.34.6"
   }

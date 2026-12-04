@@ -1,36 +1,32 @@
-import dotenv from "dotenv";
-import mongodb, { Db } from "mongodb";
-import path from "path";
-import { fileURLToPath } from "url";
+import { Db, MongoClient } from "mongodb";
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
+let client: MongoClient | undefined;
+let db: Db | undefined;
 
-dotenv.config({ path: path.join(__dirname, "../", ".env") });
+/** Connect once at startup (or per test file). Rejects if the connection fails. */
+export async function connectDb(uri: string, dbName?: string): Promise<Db> {
+  client = new MongoClient(uri);
+  await client.connect();
+  db = client.db(dbName);
+  return db;
+}
 
-const client = mongodb.MongoClient;
-
-let _db: Db;
-
-export const mongoConnect = (callback) => {
-  client
-    .connect(
-      // eslint-disable-next-line prettier/prettier
-      `mongodb+srv://dev:${process.env.MONGODB_PASSWORD}@cluster0.quhdn9j.mongodb.net/portfolio?retryWrites=true&w=majority`
-    )
-    .then((result) => {
-      _db = result.db();
-      callback(result);
-    })
-    .catch((error) => {
-      console.error(error);
-      throw error;
-    });
-};
-
-export const getDb = () => {
-  if (_db) {
-    return _db;
+export function getDb(): Db {
+  if (!db) {
+    throw new Error("Database not connected");
   }
-  throw "No database found!";
-};
+  return db;
+}
+
+export function getClient(): MongoClient {
+  if (!client) {
+    throw new Error("Database not connected");
+  }
+  return client;
+}
+
+export async function closeDb(): Promise<void> {
+  await client?.close();
+  client = undefined;
+  db = undefined;
+}

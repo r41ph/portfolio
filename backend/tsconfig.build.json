@@ -1,0 +1,20 @@
+{
+  // Production build: plain Node ESM output in dist/, run with `node dist/index.js`.
+  // NodeNext requires explicit `.js` extensions on relative imports.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "noEmit": false,
+    "rootDir": ".",
+    "outDir": "dist"
+  },
+  "include": [
+    "index.ts",
+    "app.ts",
+    "routes/**/*.ts",
+    "middleware/**/*.ts",
+    "utils/**/*.ts"
+  ],
+  "exclude": ["node_modules", "dist", "**/*.test.ts", "test/**"]
+}
